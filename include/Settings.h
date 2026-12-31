@@ -103,33 +103,38 @@ public:
 
 	std::string FileName;
 
-	static RE::TESFile* LookupLoadedModByName(std::string_view a_modName)
+	static const RE::TESFile* LookupLoadedModByName(std::string_view a_modName)
     {
-        for (auto& file : RE::TESDataHandler::GetSingleton()->compiledFileCollection.files) {
-            if (a_modName.size() == strlen(file->fileName) && _strnicmp(file->fileName, a_modName.data(), a_modName.size()) == 0) {
-                return file;
-            }
-        }
-        return nullptr;
+        return RE::TESDataHandler::GetSingleton()->LookupLoadedModByName(a_modName);
     }
 
     static const RE::TESFile* LookupLoadedLightModByName(std::string_view a_modName)
     {
-        for (auto& smallFile : RE::TESDataHandler::GetSingleton()->compiledFileCollection.smallFiles) {
-            if (a_modName.size() == strlen(smallFile->fileName) && _strnicmp(smallFile->fileName, a_modName.data(), a_modName.size()) == 0) {
-                return smallFile;
+        return RE::TESDataHandler::GetSingleton()->LookupLoadedLightModByName(a_modName);
+    }
+
+    int missingForms = 0;
+
+    // Logs a missing or mistyped record instead of crashing on it. LoadForms stops with a clear message if a required one is missing.
+    template<typename T>
+    T* LookupOrLog(RE::FormID formId, std::string_view filename, bool required = true)
+    {
+        auto* form  = RE::TESDataHandler::GetSingleton()->LookupForm(formId, filename);
+        auto* typed = form ? form->As<T>() : nullptr;
+        if (!typed) {
+            logger::error("Record {:06X} in {} is missing or has the wrong type{}", formId, filename, required ? "" : " (optional)");
+            if (required) {
+                missingForms++;
             }
         }
-        return nullptr;
+        return typed;
     }
 
     template<typename T>
     T* LoadFormPointerFromIni(std::string formId, std::string filename)
     {
         if (!formId.empty()) {
-            auto objectFormId = ParseFormID(formId);
-            auto form         = RE::TESDataHandler::GetSingleton()->LookupForm(objectFormId, filename)->As<T>();
-            return form;
+            return LookupOrLog<T>(ParseFormID(formId), filename);
         }
         else {
             return nullptr;

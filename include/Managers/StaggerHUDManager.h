@@ -36,7 +36,7 @@ public:
     static void SetBarStyle();
 
 private:
-    static void Update(RE::Actor* a_actor, float a_zPos, RE::TESObjectCELL* a_cell);
+    static float Update(RE::Actor* a_actor, float a_zPos, RE::TESObjectCELL* a_cell);
     inline static REL::Relocation<decltype(Update)> _Update;
 };
 

@@ -1,7 +1,8 @@
 #include "Managers/NPCUpdateManager.h"
 
 
-std::int32_t NPCUpdateManager::OnUpdate(RE::Actor* a_actor, float a_zPos, RE::TESObjectCELL* a_cell)
+// The game reads a float result (xmm0) from this call
+float NPCUpdateManager::OnUpdate(RE::Actor* a_actor, float a_zPos, RE::TESObjectCELL* a_cell)
 {
     ActorFrameStateHandler::UpdateActorState(a_actor);
 

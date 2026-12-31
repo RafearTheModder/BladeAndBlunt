@@ -3,6 +3,26 @@
 #include "Events.h"
 #include "Serialization.h"
 
+// CommonLib only compiles logger::init() when AE support is on, so a VR-only build has to open its own log.
+void OpenLog()
+{
+#ifdef ENABLE_SKYRIM_AE
+    logger::init();
+#else
+    auto path = logger::log_directory();
+    if (!path) {
+        return;
+    }
+    *path /= std::format("{}.log", SKSE::PluginDeclaration::GetSingleton()->GetName());
+
+    auto log = std::make_shared<spdlog::logger>("global", std::make_shared<spdlog::sinks::basic_file_sink_mt>(path->string(), true));
+    log->set_level(spdlog::level::info);
+    log->flush_on(spdlog::level::info);
+    spdlog::set_default_logger(std::move(log));
+    spdlog::set_pattern("[%T.%e] [%L] %v");
+#endif
+}
+
 void InitListener(SKSE::MessagingInterface::Message* a_msg)
 {
 	auto settings = Settings::GetSingleton();
@@ -20,7 +40,7 @@ void InitListener(SKSE::MessagingInterface::Message* a_msg)
 		}
 
         if (!Hooks::InstallTrueHUDHook()) {
-            logger::warn("Failed to obtain TrueHUD API");
+            logger::info("TrueHUD not found. Stagger bar disabled");
         } else {
             logger::info("Obtained TrueHUD API");
         }
@@ -34,7 +54,7 @@ void InitListener(SKSE::MessagingInterface::Message* a_msg)
             settings->ToggleSMIFromBnB();
 
             if (!Hooks::InstallStaggerHUDHook()) {
-                logger::warn("Stagger HUD installation failed.");
+                logger::info("Stagger HUD not installed");
             }
             else {
                 logger::info("Stagger HUD installed");
@@ -49,13 +69,13 @@ void InitListener(SKSE::MessagingInterface::Message* a_msg)
 SKSEPluginLoad(const SKSE::LoadInterface* skse)
 {
 	SKSE::Init(skse);
-    logger::init();
+    OpenLog();
     const auto plugin{ SKSE::PluginDeclaration::GetSingleton() };
     const auto version{ plugin->GetVersion() };
 
     logger::info("{} {} loading...", plugin->GetName(), version);
 
-	SKSE::AllocTrampoline(320);
+	SKSE::AllocTrampoline(512);
 	Cache::CacheAddLibAddresses();
 	Settings::GetSingleton()->LoadSettings();
 	if (!Hooks::InstallHooks())

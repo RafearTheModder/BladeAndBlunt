@@ -68,7 +68,7 @@ public:
 
 			bool isBlocking = a_event->flags.any(RE::TESHitEvent::Flag::kHitBlocked) || targetActor->IsBlocking();
             bool isWarding  = PlayerHasActiveMagicEffectWithKeyword(settings->MagicWard);
-            bool isEthereal = targetActor->AsMagicTarget()->HasEffectWithArchetype(RE::EffectSetting::Archetype::kEtherealize);
+            bool isEthereal = Utility::IsEthereal(targetActor);
 
             if (((attackingWeapon || powerAttackMelee) || (spellItem && spellItem->hostileCount > 0)) && !isEthereal) {
 

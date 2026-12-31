@@ -407,6 +407,9 @@ namespace TRUEHUD_API
     [[nodiscard]] inline void* RequestPluginAPI(const InterfaceVersion a_interfaceVersion = InterfaceVersion::V3)
     {
         auto              pluginHandle       = GetModuleHandleA("TrueHUD.dll");
+        if (!pluginHandle) {
+            return nullptr;
+        }
         _RequestPluginAPI requestAPIFunction = (_RequestPluginAPI)GetProcAddress(pluginHandle, "RequestPluginAPI");
         if (requestAPIFunction) {
             return requestAPIFunction(a_interfaceVersion);

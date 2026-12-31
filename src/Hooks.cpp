@@ -31,6 +31,13 @@ namespace Hooks
 
             BlockPowerAttackScalingPatch::InstallBlockPowerAttackPatch();
 
+		} else if (runtime == REL::Module::Runtime::VR) {
+            if (Settings::GetSingleton()->armorScalingEnabled) {
+                ArmorRatingScaling::InstallArmorRatingHookVR();
+            }
+
+            BlockPowerAttackScalingPatch::InstallBlockPowerAttackPatchVR();
+
 		} else {
             if (Settings::GetSingleton()->armorScalingEnabled) {
                 logger::info("Installing ar hook SE");

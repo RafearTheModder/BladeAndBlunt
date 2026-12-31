@@ -25,7 +25,8 @@ namespace Cache
 		PlayerSingletonAddress  = REL::RelocationID(517014, 403521).address();
         UISingletonAddress      = REL::RelocationID(514178, 400327).address();
         PlayerCameraSingletonAddress = REL::RelocationID(514642, 400802).address();
-		fPlayerMaxResistanceAddress = { REL::RelocationID(505721, 375300).address()};
+		// The VR Address Library maps 505721 to fObstacleUpdateDeltaWhenUnknown:Pathfinding (5.0), so VR uses the raw offset
+		fPlayerMaxResistanceAddress = { REL::VariantID(505721, 375300, 0x1EA0620).address()};
 		getUnarmedWeaponAddress = { REL::RelocationID(514923, 401061).address() };
         GetActorValueByNameAddress   = { REL::RelocationID(26570, 27203).address() };
         

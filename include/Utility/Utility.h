@@ -11,9 +11,40 @@ namespace Utility
 		return *singleton;
 	}
 
+    // Skyrim VR has no GetActiveEffectList, and calling it there crashed the game. The visitor is the only safe way to read the effects.
+    // From Rafear's Blade and Blunt VR.
+    template <class Pred>
+    static inline bool HasActiveEffectVR([[maybe_unused]] RE::Actor* a_actor, [[maybe_unused]] Pred a_matches)
+    {
+        bool found = false;
+#ifdef ENABLE_SKYRIM_VR
+        a_actor->AsMagicTarget()->VisitActiveEffects([&](RE::ActiveEffect* a_active) -> RE::BSContainer::ForEachResult {
+            const auto setting = a_active ? a_active->GetBaseObject() : nullptr;
+            if (setting && a_matches(setting)) {
+                found = true;
+                return RE::BSContainer::ForEachResult::kStop;
+            }
+            return RE::BSContainer::ForEachResult::kContinue;
+        });
+#endif
+        return found;
+    }
+
+    static inline bool IsEthereal(RE::Actor* a_actor)
+    {
+        if (REL::Module::IsVR()) {
+            return HasActiveEffectVR(a_actor, [](RE::EffectSetting* a_setting) { return a_setting->data.archetype == RE::EffectSetting::Archetype::kEtherealize; });
+        }
+        return a_actor->AsMagicTarget()->HasEffectWithArchetype(RE::EffectSetting::Archetype::kEtherealize);
+    }
+
 	static inline bool PlayerHasActiveMagicEffect(RE::EffectSetting* a_effect)
 	{
 		auto player = RE::PlayerCharacter::GetSingleton();
+
+		if (REL::Module::IsVR()) {
+			return HasActiveEffectVR(player, [&](RE::EffectSetting* a_setting) { return a_setting == a_effect; });
+		}
 
 		auto activeEffects = player->AsMagicTarget()->GetActiveEffectList();
 		RE::EffectSetting* setting = nullptr;
@@ -31,6 +62,10 @@ namespace Utility
     inline static bool PlayerHasActiveMagicEffectWithKeyword(RE::BGSKeyword* keyword)
     {
         auto player = RE::PlayerCharacter::GetSingleton();
+
+        if (REL::Module::IsVR()) {
+            return HasActiveEffectVR(player, [&](RE::EffectSetting* a_setting) { return a_setting->HasKeywordID(keyword->GetFormID()); });
+        }
 
         auto               activeEffects = player->AsMagicTarget()->GetActiveEffectList();
         RE::EffectSetting* setting       = nullptr;

@@ -7,7 +7,7 @@ bool StaggerHUDManager::InstallTrueHUDHook()
 {
     StaggerHUDSettings::HUDInstance = StaggerHUDBase::GetSingleton();
     StaggerHUDSettings::HUDInstance->trueHUDInterface = reinterpret_cast<TRUEHUD_API::IVTrueHUD3*>(TRUEHUD_API::RequestPluginAPI(TRUEHUD_API::InterfaceVersion::V3));
-    return true;
+    return StaggerHUDBase::trueHUDInterface != nullptr;
 }
 
 float StaggerHUDBase::GetMaxStaggerCooldown(RE::Actor* a_actor)
@@ -21,6 +21,10 @@ float StaggerHUDBase::GetCurrentStaggerCooldown(RE::Actor* a_actor)
         auto settings = Settings::GetSingleton();
         if (auto a_avOwner = a_actor->AsActorValueOwner()) {
             auto staggerAV_val = ActorValue::GetActorValueIDFromName(settings->staggerAV_str.data());
+            // Without Actor Value Generator, StaggerPoints is its alias Variable10 minus the default of 5
+            if (!ActorValue::IsKnown(staggerAV_val)) {
+                return std::clamp(a_avOwner->GetActorValue(RE::ActorValue::kVariable10) + 5.0f, 0.0f, 5.0f);
+            }
             auto staggerAV = a_avOwner->GetActorValue(staggerAV_val);
             return staggerAV;
         }
@@ -32,7 +36,8 @@ bool StaggerHUDManager::InstallStaggerHUDHook()
 {
     auto trueHUD = GetModuleHandle(L"TrueHUD");
 
-    if (trueHUD != nullptr) {
+    // The interface can be null even when the module is loaded (older TrueHUD without the V3 API)
+    if (trueHUD != nullptr && StaggerHUDBase::trueHUDInterface != nullptr) {
         auto& trampoline = SKSE::GetTrampoline();
 
         if (REL::Module::IsAtLeast(SKSE::RUNTIME_SSE_1_7_99)) {
@@ -50,7 +55,7 @@ bool StaggerHUDManager::InstallStaggerHUDHook()
     return false;
 }
 
-void StaggerHUDManager::Update(RE::Actor* a_actor, float a_zPos, RE::TESObjectCELL* a_cell)
+float StaggerHUDManager::Update(RE::Actor* a_actor, float a_zPos, RE::TESObjectCELL* a_cell)
 {
     if (a_actor && !a_actor->IsPlayer()) {
         if (auto a_actorHandle = a_actor->GetHandle()) {

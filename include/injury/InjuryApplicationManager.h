@@ -74,6 +74,11 @@ private:
         auto health = avOwner->GetActorValue(RE::ActorValue::kHealth);
 
         auto injuryResistAv_val = ActorValue::GetActorValueIDFromName(settings->INJURY_RESIST.data());
+        // Without Actor Value Generator (it has no VR version) InjuryResist does not exist.
+        // BladeAndBlunt_AVG.toml aliases it to ShieldPerks, which is what the plugins write to.
+        if (!ActorValue::IsKnown(injuryResistAv_val)) {
+            injuryResistAv_val = RE::ActorValue::kShieldPerks;
+        }
         auto injuryResist          = avOwner->GetActorValue(injuryResistAv_val);
         //auto injuryResist = avOwner->GetActorValue(RE::ActorValue::kShieldPerks);
 

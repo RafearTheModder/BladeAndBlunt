@@ -4,12 +4,12 @@ namespace Hooks
 {
 	inline static REL::Relocation<std::uintptr_t> GetStaminaDamageHook(REL::RelocationID(25864, 26430));  //1.5,1.6,1.7
 	inline static REL::Relocation<std::uintptr_t> GetStaminaBashHook(REL::RelocationID(25863,26429));    //1.5,1.6,1.7
-    inline static REL::Relocation<std::uintptr_t> Player_Update_Hook{ REL::RelocationID(35565, 36564), REL::Relocate(0x1E, 0x6E) }; //1.5,1.6,1.7
+    inline static REL::Relocation<std::uintptr_t> Player_Update_Hook{ REL::RelocationID(35565, 36564), REL::Relocate(0x1E, 0x6E, 0x33) }; //1.5,1.6,1.7,VR
     inline static REL::Relocation<std::uintptr_t> Actor_Update_Hook{ REL::RelocationID(36357, 37348), REL::Relocate(0x6D3, 0x683) };     // 0x683 in 1.7
     inline static REL::Relocation<std::uintptr_t> Actor_Update_Hook_Pre17{ REL::RelocationID(36357, 37348), REL::Relocate(0x6D3, 0x674) };     // 0x674 in 1.6
     inline static REL::Relocation<std::uintptr_t> Scale_Patch_Hook{ REL::RelocationID(37013, 37943), REL::Relocate(0x1A, 0x51) }; //1.5,1.6,1.7
-	inline static REL::Relocation<std::uintptr_t> Block_GameSetting_Hook{ REL::RelocationID(42842,44014), REL::Relocate(0x452,0x438) };  //1.5,1.6,1.7
-	inline static REL::Relocation<std::uintptr_t> fBlock_GameSetting{ REL::RelocationID(505023,374158), 0x8 }; //Check
+	inline static REL::Relocation<std::uintptr_t> Block_GameSetting_Hook{ REL::RelocationID(42842,44014), REL::Relocate(0x452,0x438,0x650) };  //1.5,1.6,1.7,VR
+	inline static REL::Relocation<std::uintptr_t> fBlock_GameSetting{ REL::VariantID(505023,374158,0x1E9DCE0), 0x8 }; //fBlockMax. VR uses the raw offset: the VR Address Library maps 505023 to fVATSDOFRange (300.0)
 	inline static REL::Relocation<std::uintptr_t> SpellCap_Hook{ REL::RelocationID(37792,38741), REL::Relocate(0x53,0x55) }; //1.5,1.6,1.7
 	inline REL::Relocation<uintptr_t> arrow_release_handler{ REL::RelocationID(41778, 42859), REL::Relocate(0x133, 0x138) }; //1.5,1.6,1.7
     static REL::Relocation<std::uintptr_t> hitDataPop(REL::RelocationID(42842, 44014)); // 1.5,1.6,1.7

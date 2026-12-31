@@ -94,4 +94,54 @@ namespace BlockPowerAttackScalingPatch
         logger::info("Block power attack hook installed");
         return true;
     }
+
+    // Replaces "call GetBlockedPercent / movss [r12], xmm0" (11 bytes) in the VR hit data function
+    bool InstallBlockPowerAttackPatchVR()
+    {
+        struct patchVR : Xbyak::CodeGenerator
+        {
+            patchVR(std::uintptr_t returnAddress)
+            {
+                Xbyak::Label funcLabel;
+                Xbyak::Label returnLabel;
+
+                mov(r11, rsp);
+                sub(rsp, 0x40);
+
+                // Stack arguments: 5 = blockedWithWeapon2, 6 = isPowerAttack, 7 = actor
+                mov(al, byte[r11 + 0x20]);
+                mov(byte[rsp + 0x20], al);
+                mov(al, byte[r11 + 0x28]);
+                mov(byte[rsp + 0x28], al);
+                mov(ptr[rsp + 0x30], rbx);
+                call(ptr[rip + funcLabel]);
+
+                add(rsp, 0x40);
+
+                movss(ptr[r12], xmm0);
+
+                jmp(ptr[rip + returnLabel]);
+                L(funcLabel);
+                dq(reinterpret_cast<std::uintptr_t>(GetAttackDamageReduction));
+
+                L(returnLabel);
+                dq(returnAddress);
+            }
+        };
+
+        const auto         target          = Hooks::hitDataPop.address() + 0x635;
+        const std::uint8_t expectedStore[] = { 0xF3, 0x41, 0x0F, 0x11, 0x04, 0x24 }; // movss [r12], xmm0
+
+        if (*reinterpret_cast<const std::uint8_t*>(target) != 0xE8 || std::memcmp(reinterpret_cast<const void*>(target + 5), expectedStore, sizeof(expectedStore)) != 0) {
+            logger::error("Unexpected code at the block power attack hook. Shield power attack scaling not installed");
+            return false;
+        }
+
+        patchVR code{ target + 0xB };
+
+        auto& trampoline = SKSE::GetTrampoline();
+        trampoline.write_branch<6>(target, trampoline.allocate(code));
+        logger::info("Block power attack VR hook installed");
+        return true;
+    }
 }

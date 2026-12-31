@@ -91,4 +91,11 @@ namespace ActorValue
         REL::Relocation<func_t> func{ Cache::GetActorValueByNameAddress };
         return func(av_name);
     }
+
+    // The game answers 164 (one past the last actor value) for a name it does not know. Passing that on
+    // to GetActorValue reads outside the actor value table.
+    inline bool IsKnown(RE::ActorValue a_value)
+    {
+        return a_value != RE::ActorValue::kNone && std::to_underlying(a_value) != 164;
+    }
 }
