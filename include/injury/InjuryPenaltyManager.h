@@ -12,12 +12,11 @@ public:
 		return &penaltyHandler;
 	}
 
-	float currentInjuryPenalty;
+	float currentInjuryPenalty = 0.0f;
 
 	void CheckInjuryAvPenalty()
 	{
-        //If SMIhandlingInjuries is false OR (SMIHandlingInjuries is true and SM is off then we handle updates)
-
+        // Only one mod may take the penalty off maximum health. See SMIAppliesPenalty.
 		auto settings = Settings::GetSingleton();
 		if (ShouldHandleInjuryPenalties()) {
 			auto player = Cache::GetPlayerSingleton();
@@ -35,6 +34,30 @@ public:
 		}
 	}
 
+    // Once told to handle injuries, SMI applies the penalty with Survival Mode on or off. Its own test
+    // (CalculateHealthPenaltyPercentBladeAndBlunt) skips it when MAG_InjuriesSMOnly is set or MAG_InjuriesAndRest is 0. B&B covers those.
+    static bool SMIAppliesPenalty()
+    {
+        auto settings = Settings::GetSingleton();
+        return settings->SMIHandlingInjuries && settings->MAG_InjuriesSMOnly->value == 0.0f && settings->MAG_InjuryAndRest->value != 0.0f;
+    }
+
+    // SMI lowers maximum health without giving back the same amount of damage, so a new injury at very low health could kill the player.
+    // It runs every half second. Restore its share just before it does; B&B's own penalty already does this in ApplyAttributePenalty.
+    static void OffsetSMIPenalty(int oldLevel, int newLevel)
+    {
+        if (!SMIAppliesPenalty()) {
+            return;
+        }
+        auto       settings = Settings::GetSingleton();
+        auto*      avOwner  = RE::PlayerCharacter::GetSingleton()->AsActorValueOwner();
+        const auto maxHealth = Utility::GetMaxHealth() + avOwner->GetActorValue(RE::ActorValue::kVariable04);  // SMI keeps its health penalty here
+        const auto loss      = std::ceil(maxHealth * (settings->smiInjuryPercent[newLevel] - settings->smiInjuryPercent[oldLevel])) + 1.0f;
+        if (loss > 0.0f) {
+            avOwner->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, loss);
+        }
+    }
+
     bool ShouldHandleInjuryPenalties()
     {
         auto settings = Settings::GetSingleton();
@@ -43,7 +66,7 @@ public:
             return false;
         }
 
-        if (settings->SMIHandlingInjuries && Utility::IsSurvivalEnabled()){
+        if (SMIAppliesPenalty()) {
             return false;
         }
 

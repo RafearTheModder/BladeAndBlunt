@@ -24,6 +24,7 @@ std::int32_t UpdateManager::OnFrameUpdate(std::int64_t a1)
                     settings->MAG_DifficultyGlobal->value = static_cast<float>(Cache::GetPlayerSingleton()->GetGameStatsData().difficulty);
                     auto inj = InjuryPenaltyHandler::GetSingleton();
                     inj->CheckInjuryAvPenalty();
+                    InjuryApplicationManager::GetSingleton()->UpdateCooldown(lastTime);
                     lastTime = 0;
                 }
             }

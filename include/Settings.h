@@ -75,7 +75,9 @@ public:
     std::string staggerBarColor;
     std::string staggerFlashColor;
 
-    bool SMIHandlingInjuries;
+    bool  SMIHandlingInjuries = false;
+    // What SMI takes off maximum health per injury, from SurvivalModeImproved.ini
+    float smiInjuryPercent[4] = { 0.0f, 0.10f, 0.25f, 0.50f };
 
 	bool enableInjuries;
 	bool SMOnlyEnableInjuries;
@@ -142,6 +144,8 @@ public:
         
     }
 
+    void LoadSMIInjuryPercents();
+
     void ToggleSMIFromBnB()
     {
         logger::info("Requesting SMI API");
@@ -154,5 +158,6 @@ public:
         auto smi = static_cast<SMI_API::IVSmi1*>(handle);
         smi->SetInjuryHandlingEnabled(true);
         SMIHandlingInjuries = true;
+        LoadSMIInjuryPercents();
     }
 };

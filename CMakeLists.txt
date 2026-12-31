@@ -5,7 +5,7 @@ option(BUILD_SKYRIMVR "Build for Skyrim VR (1.4.15) instead of SE/AE" OFF)
 
 # The fourth number counts VR revisions of the same upstream version
 if(BUILD_SKYRIMVR)
-  set(BLADEANDBLUNT_VERSION 4.0.1.1)
+  set(BLADEANDBLUNT_VERSION 4.0.1.2)
 else()
   set(BLADEANDBLUNT_VERSION 4.0.1)
 endif()

@@ -3,6 +3,7 @@
 #include "Utility/Utility.h"
 #include "Hooks.h"
 #include "injury/InjuryPenaltyManager.h"
+#include "injury/InjuryApplicationManager.h"
 #include "Managers/TaskManager.h"
 #include "Managers/PlayerFrameStateHandler.h"
 

@@ -104,6 +104,16 @@ void Settings::ReplacePowerAttackKeywords()
 	}
 }
 
+void Settings::LoadSMIInjuryPercents()
+{
+    CSimpleIniA ini;
+    ini.SetUnicode();
+    ini.LoadFile(R"(.\Data\SKSE\Plugins\SurvivalModeImproved.ini)");
+    smiInjuryPercent[1] = static_cast<float>(ini.GetDoubleValue("", "fInjury1AVPercent", 0.10));
+    smiInjuryPercent[2] = static_cast<float>(ini.GetDoubleValue("", "fInjury2AVPercent", 0.25));
+    smiInjuryPercent[3] = static_cast<float>(ini.GetDoubleValue("", "fInjury3AVPercent", 0.50));
+}
+
 void Settings::LoadForms()
 {
 	logger::info("Loading forms");
